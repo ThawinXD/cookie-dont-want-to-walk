@@ -1,3 +1,15 @@
+.vscode/
+runs/detect/**/weights/
+testdata/
+data/
+data1/
+data2/
+video/
+monitor.json
+
+yolo26n.pt
+yolov8n.pt
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
