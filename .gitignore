@@ -8,7 +8,10 @@ video/
 monitor.json
 
 yolo26n.pt
+yolo11n.pt
 yolov8n.pt
+
+cookie_log.txt
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

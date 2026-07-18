@@ -1,9 +1,9 @@
 import cv2
 import os
 
-video_name = "cookie-state-1-train-3"
+video_name = "cookie-train-6"
 video_path = f"./video/{video_name}.mp4"
-output_dir = f"./testdata/{video_name}-raw"
+output_dir = f"./testdata/{video_name}/images"
 os.makedirs(output_dir, exist_ok=True)
 
 cap = cv2.VideoCapture(video_path)
@@ -11,7 +11,7 @@ fps = cap.get(cv2.CAP_PROP_FPS)
 
 # Set the interval: how many frames to skip before saving another
 # If video is 60 FPS, setting skip_interval = 30 extracts exactly 1 frame per 0.5 second
-skip_interval = int(fps / 2)  
+skip_interval = int(fps / 4)  
 # skip_interval = int(fps)  
 
 frame_count = 0

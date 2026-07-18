@@ -5,6 +5,13 @@ from ultralytics import YOLO
 import json
 import os
 import sys
+import time
+import warnings
+import logging
+
+# Suppress YOLO deprecation warnings and logs
+warnings.filterwarnings("ignore")
+logging.getLogger("ultralytics").setLevel(logging.ERROR)
 
 # Ensure UTF-8 output encoding for emojis in Windows terminals
 if sys.stdout.encoding != 'utf-8':
@@ -12,7 +19,7 @@ if sys.stdout.encoding != 'utf-8':
 
 
 # Load your newly trained custom game weights
-model = YOLO("./runs/detect/train-2/weights/best.pt")
+model = YOLO("./runs/detect/train-7/weights/best.pt")
 
 # Create a dictionary to cache unique, vibrant colors for each class
 class_colors = {}
@@ -55,14 +62,25 @@ else:
 
 print("AI Real-time Vision System Active. Press 'q' to stop.")
 
+prev_time = time.time()
+fps = 0.0
+
 with mss.MSS() as sct:
     while True:
         # 1. Capture live screen pixels
         img = np.array(sct.grab(monitor))
         frame = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
         
+        # Calculate capture and visual processing FPS
+        curr_time = time.time()
+        elapsed = curr_time - prev_time
+        prev_time = curr_time
+        if elapsed > 0:
+            current_fps = 1.0 / elapsed
+            fps = 0.9 * fps + 0.1 * current_fps if fps > 0.0 else current_fps
+            
         # 2. Run inference via YOLO (stream=True optimizes memory for live feeds)
-        results = model(frame, stream=True, conf=0.5)
+        results = model(frame, stream=True, conf=0.5, device=0, half=True)
         
         for r in results:
             boxes = r.boxes
@@ -91,6 +109,12 @@ with mss.MSS() as sct:
                 cv2.putText(frame, f"{label} {confidence:.2f}", (x1, y1 - 10),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
         
+        # Draw transparent background for FPS overlay
+        overlay = frame.copy()
+        cv2.rectangle(overlay, (10, 10), (180, 50), (50, 50, 50), -1)
+        cv2.addWeighted(overlay, 0.6, frame, 0.4, 0, frame)
+        cv2.putText(frame, f"FPS: {fps:.1f}", (20, 38), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2, cv2.LINE_AA)
+
         # Display the live AI feed
         cv2.imshow("YOLO Game Vision Engine", frame)
         
